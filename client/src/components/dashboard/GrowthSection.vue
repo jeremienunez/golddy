@@ -27,7 +27,8 @@ import {
   Title,
   Tooltip,
   Legend,
-  Filler
+  Filler,
+  type ChartOptions
 } from 'chart.js'
 import type { GrowthPrediction, FollowersHistory } from '../../types/entities'
 
@@ -94,7 +95,7 @@ const chartData = computed(() => {
   }
 })
 
-const chartOptions = {
+const chartOptions: ChartOptions<'line'> = {
   responsive: true,
   maintainAspectRatio: false,
   interaction: {
@@ -105,8 +106,10 @@ const chartOptions = {
     y: {
       beginAtZero: false,
       grid: {
-        color: 'rgba(255, 255, 255, 0.05)',
-        drawBorder: false
+        color: 'rgba(255, 255, 255, 0.05)'
+      },
+      border: {
+        display: false
       },
       ticks: {
         color: '#64748b',
@@ -114,9 +117,9 @@ const chartOptions = {
           size: 11
         },
         padding: 10,
-        callback: (value: number) => {
-          if (value >= 1000) {
-            return (value / 1000).toFixed(0) + 'k'
+        callback: (value: number | string) => {
+          if (Number(value) >= 1000) {
+            return (Number(value) / 1000).toFixed(0) + 'k'
           }
           return value
         }
@@ -124,8 +127,10 @@ const chartOptions = {
     },
     x: {
       grid: {
-        display: false,
-        drawBorder: false
+        display: false
+      },
+      border: {
+        display: false
       },
       ticks: {
         color: '#64748b',

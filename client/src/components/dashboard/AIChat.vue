@@ -61,7 +61,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { fetchScraperInsights, fetchAIAnalysis } from '../../services/api.service'
+import { fetchExistingData, fetchScraperInsights, fetchAIAnalysis } from '../../services/api.service'
 
 interface Message {
   id: number
@@ -99,16 +99,9 @@ const agents: Agent[] = [
         if (existingData && existingData.hasData) {
           insights.push("Analyse basée sur les données existantes :")
           insights.push(existingData.analysis)
-        } else {
-          // 2. Si pas de données existantes, déclencher le scraper
-          const scrapedData = await triggerScraping(message)
-          if (scrapedData.success) {
-            insights.push("Nouvelles données collectées :")
-            insights.push(scrapedData.insights)
-          }
         }
 
-        // 3. Obtenir l'analyse IA sur les données disponibles
+        // 2. Obtenir l'analyse IA sur les données disponibles
         const aiAnalysis = await fetchAIAnalysis(message)
         insights.push("\nRecommandations IA :")
         insights.push(aiAnalysis)
@@ -145,7 +138,7 @@ const agents: Agent[] = [
     role: 'Expert IA',
     greeting: "Je suis votre expert en intelligence artificielle. Je peux analyser vos données en profondeur et générer des recommandations personnalisées.",
     placeholder: "Ex: Analyse approfondie de ma stratégie...",
-    getResponse: async (message: string) => {
+    getResponse: async () => {
       return "Analyse IA en cours... Voici les recommandations basées sur les modèles avancés..."
     }
   },
@@ -156,7 +149,7 @@ const agents: Agent[] = [
     role: 'Rédacteur de contenu',
     greeting: "Je suis votre assistant rédactionnel. Je peux vous aider à créer des légendes captivantes, optimiser vos hashtags et améliorer votre storytelling.",
     placeholder: "Ex: Aide-moi à rédiger une légende pour ma prochaine publication...",
-    getResponse: async (message: string) => {
+    getResponse: async () => {
       return "Je vais vous aider à créer un contenu engageant qui résonne avec votre audience. Voici quelques suggestions..."
     }
   },
@@ -167,7 +160,7 @@ const agents: Agent[] = [
     role: 'Analyste de performance',
     greeting: "Je suis votre analyste de données. Je peux interpréter vos statistiques et vous donner des recommandations basées sur vos performances.",
     placeholder: "Ex: Analyse mes statistiques du dernier mois...",
-    getResponse: async (message: string) => {
+    getResponse: async () => {
       return "D'après l'analyse de vos données, voici les points clés à retenir..."
     }
   },
@@ -178,7 +171,7 @@ const agents: Agent[] = [
     role: 'Stratège marketing',
     greeting: "Je suis votre stratège marketing. Je peux vous aider à développer votre présence et maximiser votre impact sur Instagram.",
     placeholder: "Ex: Comment puis-je augmenter mon engagement...",
-    getResponse: async (message: string) => {
+    getResponse: async () => {
       return "Voici une stratégie personnalisée basée sur votre profil et vos objectifs..."
     }
   },
@@ -189,7 +182,7 @@ const agents: Agent[] = [
     role: 'Expert en collaborations',
     greeting: "Je suis votre expert en networking. Je peux vous conseiller sur les collaborations et les partenariats potentiels.",
     placeholder: "Ex: Trouve-moi des marques qui correspondent à mon profil...",
-    getResponse: async (message: string) => {
+    getResponse: async () => {
       return "Basé sur votre niche et votre audience, voici les opportunités de collaboration à considérer..."
     }
   },
@@ -200,7 +193,7 @@ const agents: Agent[] = [
     role: 'Expert en tendances',
     greeting: "Je suis votre expert en tendances. Je peux vous informer des dernières tendances et vous aider à les adapter à votre contenu.",
     placeholder: "Ex: Quelles sont les tendances actuelles dans ma niche...",
-    getResponse: async (message: string) => {
+    getResponse: async () => {
       return "Voici les tendances émergentes dans votre domaine et comment les utiliser..."
     }
   }

@@ -336,7 +336,7 @@ const modalContents = {
 
 const modalContent = ref(modalContents.analytics)
 
-const openModal = (feature: string) => {
+const openModal = (feature: keyof typeof modalContents) => {
   currentFeature.value = feature
   modalContent.value = modalContents[feature]
   isModalOpen.value = true
@@ -348,7 +348,7 @@ const closeModal = () => {
 
 // Ajout de l'effet de suivi de la souris
 onMounted(() => {
-  const cards = document.querySelectorAll('.feature-card')
+  const cards = document.querySelectorAll<HTMLElement>('.feature-card')
   
   cards.forEach(card => {
     card.addEventListener('mousemove', (e: MouseEvent) => {
@@ -356,8 +356,8 @@ onMounted(() => {
       const x = ((e.clientX - rect.left) / rect.width) * 100
       const y = ((e.clientY - rect.top) / rect.height) * 100
       
-      ;(card as HTMLElement).style.setProperty('--mouse-x', `${x}%`)
-      ;(card as HTMLElement).style.setProperty('--mouse-y', `${y}%`)
+      card.style.setProperty('--mouse-x', `${x}%`)
+      card.style.setProperty('--mouse-y', `${y}%`)
     })
   })
 })

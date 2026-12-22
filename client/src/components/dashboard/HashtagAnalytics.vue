@@ -8,10 +8,10 @@
         <h4 class="text-gray-400 mb-4">Nuage de Hashtags</h4>
         <div class="p-4 rounded-lg bg-white/5 min-h-[200px] flex flex-wrap gap-3 items-center justify-center">
           <span 
-            v-for="hashtag in hashtags" 
+            v-for="hashtag in hashtags.top" 
             :key="hashtag.name"
             :style="{ fontSize: getFontSize(hashtag.engagement) }"
-            :class="[getColor(hashtag.category), 'transition-colors cursor-pointer']"
+            class="text-blue-400 hover:text-blue-300 transition-colors"
           >
             #{{ hashtag.name }}
           </span>
@@ -32,36 +32,6 @@
                 <span class="text-xs text-gray-400">{{ hashtag.engagement }}% eng.</span>
               </div>
               <div class="text-xs text-gray-400">{{ hashtag.posts }}k posts</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hashtag Categories -->
-      <div>
-        <h4 class="text-gray-400 mb-4">Catégories</h4>
-        <div class="space-y-4">
-          <div class="p-4 rounded-lg bg-white/5">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-white">Marketing Digital</span>
-              <span class="text-sm text-green-400">4.9% eng.</span>
-            </div>
-            <div class="flex flex-wrap gap-2 mt-3">
-              <span class="text-xs bg-white/10 text-gray-300 px-2 py-1 rounded-full">#marketing</span>
-              <span class="text-xs bg-white/10 text-gray-300 px-2 py-1 rounded-full">#digital</span>
-              <span class="text-xs bg-white/10 text-gray-300 px-2 py-1 rounded-full">#business</span>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-lg bg-white/5">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-white">Lifestyle</span>
-              <span class="text-sm text-green-400">4.2% eng.</span>
-            </div>
-            <div class="flex flex-wrap gap-2 mt-3">
-              <span class="text-xs bg-white/10 text-gray-300 px-2 py-1 rounded-full">#lifestyle</span>
-              <span class="text-xs bg-white/10 text-gray-300 px-2 py-1 rounded-full">#inspiration</span>
-              <span class="text-xs bg-white/10 text-gray-300 px-2 py-1 rounded-full">#motivation</span>
             </div>
           </div>
         </div>
@@ -92,66 +62,21 @@
 </template>
 
 <script setup lang="ts">
-interface Hashtag {
-  name: string;
-  engagement: number;
-  posts: number;
-  category: string;
-}
+import type { Hashtags } from '../../types/entities'
 
-interface TopHashtag {
-  name: string
-  engagement: number
-  posts: number
-}
-
-interface TrendingHashtag {
-  name: string
-  growth: number
-  description: string
-}
-
-interface Hashtags {
-  top: TopHashtag[]
-  trending: TrendingHashtag[]
-}
-
-defineProps<{
+const props = defineProps<{
   hashtags: Hashtags
 }>()
 
-// Cette fonction sera remplacée par les données de l'API plus tard
-const hashtags = [
-  { name: 'marketing', engagement: 5.2, posts: 12500, category: 'Marketing Digital' },
-  { name: 'digital', engagement: 4.8, posts: 8300, category: 'Marketing Digital' },
-  { name: 'business', engagement: 4.5, posts: 7200, category: 'Business' },
-  { name: 'socialmedia', engagement: 4.9, posts: 11000, category: 'Marketing Digital' },
-  { name: 'entrepreneur', engagement: 3.8, posts: 5400, category: 'Business' },
-  { name: 'success', engagement: 4.2, posts: 6800, category: 'Lifestyle' },
-  { name: 'innovation', engagement: 5.1, posts: 9200, category: 'Business' },
-  { name: 'strategy', engagement: 3.9, posts: 4800, category: 'Marketing Digital' },
-  { name: 'growth', engagement: 4.7, posts: 7800, category: 'Business' },
-  { name: 'leadership', engagement: 4.1, posts: 5600, category: 'Business' }
-] as Hashtag[]
-
 // Calcule la taille de la police en fonction de l'engagement
 const getFontSize = (engagement: number): string => {
-  const min = Math.min(...hashtags.map(h => h.engagement))
-  const max = Math.max(...hashtags.map(h => h.engagement))
-  const normalized = (engagement - min) / (max - min)
+  const engagements = props.hashtags.top.map(h => h.engagement)
+  const min = Math.min(...engagements)
+  const max = Math.max(...engagements)
+  const normalized = max > min ? (engagement - min) / (max - min) : 0
   const baseSize = 14 // taille minimum en pixels
   const maxSize = 28 // taille maximum en pixels
   return `${baseSize + normalized * (maxSize - baseSize)}px`
-}
-
-// Obtient une couleur en fonction de la catégorie
-const getColor = (category: string): string => {
-  const colors = {
-    'Marketing Digital': 'text-blue-400 hover:text-blue-300',
-    'Business': 'text-purple-400 hover:text-purple-300',
-    'Lifestyle': 'text-green-400 hover:text-green-300'
-  }
-  return colors[category as keyof typeof colors] || 'text-gray-400 hover:text-gray-300'
 }
 </script>
 

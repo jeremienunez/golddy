@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import axios from 'axios'
 
@@ -9,16 +9,11 @@ interface LoginCredentials {
   password: string
 }
 
-interface ApiError {
-  message: string
-  status: number
-}
-
 export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = ref(false)
   const user = ref(null)
 
-  function login(credentials: { email: string; password: string }) {
+  function login(_credentials: LoginCredentials) {
     // Pour le dev, on simule une connexion réussie
     isAuthenticated.value = true
     return Promise.resolve()

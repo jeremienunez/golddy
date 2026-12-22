@@ -10,7 +10,7 @@
     <div class="mt-4 grid grid-cols-2 gap-4">
       <div v-for="(item, index) in engagementTypes" :key="index" class="flex items-center gap-2">
         <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: item.color }"></div>
-        <span class="text-sm text-gray-400">{{ item.label }}: {{ item.percentage }}%</span>
+        <span class="text-sm text-gray-400">{{ item.label }}: {{ item.value }}%</span>
       </div>
     </div>
   </div>
