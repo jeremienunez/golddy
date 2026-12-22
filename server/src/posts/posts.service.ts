@@ -22,9 +22,9 @@ export class PostsService {
     return { data, total };
   }
 
-  async findOne(id: number): Promise<Post> {
+  async findOne(id: number, userId: number): Promise<Post> {
     const post = await this.postRepository.findOne({
-      where: { id },
+      where: { id, userId },
       relations: ['user', 'location', 'postHashtags']
     });
 
@@ -35,8 +35,8 @@ export class PostsService {
     return post;
   }
 
-  async getAnalytics(id: number): Promise<PostAnalytics> {
-    const post = await this.findOne(id);
+  async getAnalytics(id: number, userId: number): Promise<PostAnalytics> {
+    const post = await this.findOne(id, userId);
     
     return {
       id: post.id,

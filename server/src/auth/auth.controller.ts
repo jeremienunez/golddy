@@ -67,7 +67,7 @@ export class AuthController {
     }
 
     const user = await this.authService.getUserByEmail(email);
-    return this.authService.login(user);
+    return this.authService.login(user, true);
   }
 
   @Get('profile')
