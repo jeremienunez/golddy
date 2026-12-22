@@ -1,4 +1,4 @@
-import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException, NotFoundException, OnModuleDestroy } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { User } from '../../user/user.entity';
@@ -56,12 +56,13 @@ interface CacheEntry {
 }
 
 @Injectable()
-export class InstagramTrendAnalysisService {
+export class InstagramTrendAnalysisService implements OnModuleDestroy {
   private readonly logger = new Logger(InstagramTrendAnalysisService.name);
   private readonly MINIMUM_DATA_POINTS = 3;
   private readonly OUTLIER_THRESHOLD = 2.5; // Standard deviations for outlier detection
   private readonly CACHE_TTL = 3600000; // 1 hour in milliseconds
   private readonly cache = new Map<string, CacheEntry>();
+  private readonly cacheCleaner: NodeJS.Timeout;
 
   constructor(
     @InjectRepository(User)
@@ -76,7 +77,11 @@ export class InstagramTrendAnalysisService {
     private readonly audienceQualityRepository: Repository<AudienceQuality>
   ) {
     // Clean expired cache entries periodically
-    setInterval(() => this.cleanExpiredCache(), this.CACHE_TTL);
+    this.cacheCleaner = setInterval(() => this.cleanExpiredCache(), this.CACHE_TTL);
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.cacheCleaner);
   }
 
   async analyzeTrends(userId: number): Promise<TimeframeAnalysis> {

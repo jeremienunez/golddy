@@ -80,12 +80,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '../../store/auth'
 
 const router = useRouter()
-const auth = useAuthStore()
 
 const username = ref('')
 const email = ref('')

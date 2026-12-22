@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, Index, JoinColumn } from 'typeorm';
 import { User } from '../user/user.entity';
 
 interface PredictionFactors {
@@ -9,12 +9,15 @@ interface PredictionFactors {
 }
 
 @Entity('growth_predictions')
+@Index('idx_growth_predictions_user_date', ['user', 'createdAt'])
 export class GrowthPrediction {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn({ primaryKeyConstraintName: 'pk_growth_predictions' })
   id: number;
 
-  @ManyToOne(() => User, user => user.growthPredictions)
-  @JoinColumn({ name: 'user_id' })
+  @ManyToOne(() => User, user => user.growthPredictions, {
+    onDelete: 'CASCADE'
+  })
+  @JoinColumn({ name: 'user_id', foreignKeyConstraintName: 'fk_growth_predictions_user' })
   user: User;
 
   @Column({ type: 'int', name: 'predicted_followers' })

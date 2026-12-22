@@ -67,10 +67,12 @@ export class RateLimitService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy() {
-    if (this.redis) {
-      await this.redis.quit();
-      this.logger.log('Redis connection closed');
+    // `quit()` rejette si la connexion est déjà fermée (Redis absent)
+    if (this.redis.status === 'end') {
+      return;
     }
+    await this.redis.quit();
+    this.logger.log('Redis connection closed');
   }
 
   async isHealthy(): Promise<boolean> {

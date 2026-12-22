@@ -9,13 +9,13 @@ export class FollowersHistory {
   @Column({ name: 'followers_count', type: 'integer', nullable: false })
   count: number;
 
-  @Column({ name: 'gainedCount', type: 'integer', nullable: false, default: 0 })
+  @Column({ name: 'gained_count', type: 'integer', nullable: false, default: 0 })
   gainedCount: number;
 
-  @Column({ name: 'lostCount', type: 'integer', nullable: false, default: 0 })
+  @Column({ name: 'lost_count', type: 'integer', nullable: false, default: 0 })
   lostCount: number;
 
-  @Column({ name: 'growthRate', type: 'decimal', precision: 5, scale: 2, nullable: false, default: 0 })
+  @Column({ name: 'growth_rate', type: 'decimal', precision: 5, scale: 2, nullable: false, default: 0 })
   growthRate: number;
 
   @Column({ name: 'recorded_at', type: 'timestamp', nullable: false, default: () => 'CURRENT_TIMESTAMP' })

@@ -8,10 +8,7 @@ import type {
   Post,
   Benchmark,
   KPIFinancier,
-  DashboardData,
-  MLInsights,
-  Benchmarks,
-  Hashtags
+  DashboardData
 } from '../types/entities'
 
 class MockService {

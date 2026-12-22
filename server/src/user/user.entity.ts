@@ -55,7 +55,7 @@ export class User {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @Column({ name: 'two_factor_secret', nullable: true })
+  @Column({ name: 'two_factor_secret', type: 'text', nullable: true })
   twoFactorSecret: string;
 
   @Column({ name: 'is_two_factor_enabled', default: false })

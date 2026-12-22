@@ -79,6 +79,27 @@ graph LR
 - Relations : Posts, Followers, Brands
 - Utilité : Valorisation monétaire
 
+## 🚀 Installation
+
+Prérequis : Node 22 (TensorFlow.js ne fonctionne pas au-delà), Yarn 1 et PostgreSQL 16. Redis est facultatif.
+
+```bash
+# API : http://localhost:3001
+cd server
+cp .env.example .env        # renseigner DB_* et JWT_SECRET
+yarn install
+yarn migration:run          # crée le schéma sur une base vide
+yarn start:dev
+
+# Interface : http://localhost:5173
+cd client
+cp .env.example .env
+yarn install
+yarn dev
+```
+
+Tests : `yarn test` et `yarn test:e2e` (base PostgreSQL requise) dans `server/`, `yarn build` (types et compilation) dans `client/`.
+
 ## 🔧 Utilisation
 
 1. **Fetch des Données**
