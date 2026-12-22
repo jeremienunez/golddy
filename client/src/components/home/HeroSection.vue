@@ -113,6 +113,7 @@
             <div class="absolute inset-0 bg-gray-900/90 rounded-2xl"></div>
             <!-- Dashboard Content -->
             <div class="relative">
+              <p class="absolute top-2 right-4 z-10 text-xs text-gray-400">Aperçu, données d'exemple</p>
               <DemoCard />
             </div>
           </div>

@@ -19,13 +19,18 @@ export interface AuthUser {
   isTwoFactorEnabled: boolean
 }
 
+const TRANSLATIONS: Record<string, string> = {
+  'Invalid credentials': 'Email ou mot de passe incorrect.',
+  'User with this email or username already exists': "Cet email ou ce nom d'utilisateur est déjà pris.",
+  'These posts belong to another account': 'Ces publications sont déjà suivies par un autre compte.'
+}
+
 /** Message lisible pour une erreur de l'API (NestJS renvoie un texte ou une liste). */
 export function apiErrorMessage(error: unknown): string {
   if (isAxiosError(error)) {
     if (!error.response) return "L'API est injoignable."
-    if (error.response.status === 401) return 'Email ou mot de passe incorrect.'
-    if (error.response.status === 409) return "Cet email ou ce nom d'utilisateur est déjà pris."
     const message = error.response.data?.message
+    if (message in TRANSLATIONS) return TRANSLATIONS[message]
     return Array.isArray(message) ? message.join(', ') : message ?? 'Une erreur est survenue.'
   }
   return error instanceof Error ? error.message : 'Une erreur est survenue.'

@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { Line } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -30,7 +30,7 @@ import {
   Filler,
   type ChartOptions
 } from 'chart.js'
-import type { GrowthPrediction, FollowersHistory } from '../../types/entities'
+import type { FollowersHistory } from '../../types/entities'
 
 const error = ref(false)
 
@@ -51,7 +51,6 @@ try {
 }
 
 const props = defineProps<{
-  prediction: GrowthPrediction
   history: FollowersHistory[]
 }>()
 
@@ -66,25 +65,14 @@ const chartData = computed(() => {
       })),
       datasets: [
         {
-          label: 'Croissance attendue',
+          label: 'Abonnés',
           data: props.history.map(h => h.count),
           borderColor: '#3b82f6',
           backgroundColor: 'rgba(59, 130, 246, 0.1)',
           fill: true,
           tension: 0.4,
-          pointRadius: 0,
+          pointRadius: 3,
           borderWidth: 2
-        },
-        {
-          label: 'Moyenne du secteur',
-          data: props.history.map(h => h.count * 0.8), // Simulé pour la démo
-          borderColor: '#6b7280',
-          backgroundColor: 'transparent',
-          fill: false,
-          tension: 0.4,
-          pointRadius: 0,
-          borderWidth: 2,
-          borderDash: [5, 5]
         }
       ]
     }
@@ -164,11 +152,4 @@ const chartOptions: ChartOptions<'line'> = {
     }
   }
 }
-
-onMounted(() => {
-  console.log('GrowthSection mounted with data:', {
-    prediction: props.prediction,
-    history: props.history
-  })
-})
 </script> 

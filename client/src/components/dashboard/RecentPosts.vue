@@ -2,11 +2,11 @@
   <div class="bg-gradient-to-br from-gray-900/50 to-gray-900/30 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6">
     <h2 class="text-lg text-white font-semibold mb-4">Posts Récents</h2>
     <div class="space-y-4">
-      <div v-for="post in recentPosts" :key="post.id" 
+      <div v-for="post in posts" :key="post.id" 
            class="flex items-start gap-4 p-4 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-        <img :src="post.thumbnail" :alt="post.caption" class="w-16 h-16 object-cover rounded-lg">
+        <img :src="post.thumbnail" :alt="post.caption ?? 'Publication sans légende'" class="w-16 h-16 object-cover rounded-lg">
         <div class="flex-1 min-w-0">
-          <p class="text-sm text-gray-300 truncate">{{ post.caption }}</p>
+          <p class="text-sm text-gray-300 truncate">{{ post.caption ?? 'Sans légende' }}</p>
           <div class="mt-2 flex items-center gap-4">
             <div class="flex items-center gap-1">
               <span class="text-red-400">
@@ -24,7 +24,7 @@
               </span>
               <span class="text-sm text-gray-400">{{ post.comments }}</span>
             </div>
-            <span class="text-xs text-gray-500">{{ post.date }}</span>
+            <span class="text-xs text-gray-500">{{ formatDate(post.postedAt) }}</span>
           </div>
         </div>
       </div>
@@ -33,32 +33,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import type { RecentPost } from '../../types/entities'
 
-const recentPosts = ref([
-  {
-    id: 1,
-    thumbnail: 'https://picsum.photos/200',
-    caption: 'Comment optimiser votre stratégie marketing sur Instagram en 2024 #marketing #socialmedia',
-    likes: 245,
-    comments: 18,
-    date: 'Il y a 2h'
-  },
-  {
-    id: 2,
-    thumbnail: 'https://picsum.photos/201',
-    caption: 'Les tendances à suivre pour augmenter votre engagement #trends #engagement',
-    likes: 189,
-    comments: 12,
-    date: 'Il y a 5h'
-  },
-  {
-    id: 3,
-    thumbnail: 'https://picsum.photos/202',
-    caption: 'Découvrez nos derniers conseils pour développer votre communauté #community #growth',
-    likes: 321,
-    comments: 24,
-    date: 'Il y a 8h'
-  }
-])
-</script> 
+defineProps<{
+  posts: RecentPost[]
+}>()
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+</script>

@@ -4,7 +4,7 @@
       <div v-for="age in demographics.ageRanges" :key="age.range" class="space-y-1">
         <div class="flex justify-between text-xs">
           <span class="text-gray-400">{{ age.range }}</span>
-          <span class="text-white">{{ age.percentage }}%</span>
+          <span class="text-white">{{ Math.round(age.percentage) }}%</span>
         </div>
         <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
           <div 
@@ -19,7 +19,7 @@
       <div v-for="gender in demographics.genderDistribution" :key="gender.gender" class="space-y-1">
         <div class="flex justify-between text-xs">
           <span class="text-gray-400">{{ gender.gender }}</span>
-          <span class="text-white">{{ gender.percentage }}%</span>
+          <span class="text-white">{{ Math.round(gender.percentage) }}%</span>
         </div>
         <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
           <div 
@@ -35,7 +35,7 @@
       <div v-for="location in demographics.topLocations" :key="location.location" class="space-y-1">
         <div class="flex justify-between text-xs">
           <span class="text-gray-400">{{ location.location }}</span>
-          <span class="text-white">{{ location.percentage }}%</span>
+          <span class="text-white">{{ Math.round(location.percentage) }}%</span>
         </div>
         <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
           <div 

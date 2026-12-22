@@ -1,154 +1,8 @@
-import type {
-  User,
-  ActivityHours,
-  FollowersHistory,
-  GrowthPrediction,
-  Demographics,
-  AudienceQuality,
-  Post,
-  Benchmark,
-  KPIFinancier,
-  DashboardData
-} from '../types/entities'
+import type { DashboardData } from '../types/entities'
 
-class MockService {
-  async getCurrentUser(): Promise<User> {
-    return {
-      id: 1,
-      username: 'demo_user',
-      fullName: 'Demo User',
-      profilePicture: 'https://picsum.photos/200',
-      bio: 'Digital creator & Instagram growth expert 📈',
-      industry: 'Digital Marketing',
-      followersCount: 25800,
-      postsCount: 342
-    }
-  }
-
-  async getActivityHours(): Promise<ActivityHours> {
-    const hours: { [key: string]: number } = {}
-    for (let i = 0; i < 24; i++) {
-      const hour = i.toString().padStart(2, '0')
-      hours[hour] = Math.random() * 100
-    }
-    return {
-      id: 1,
-      hours,
-      peakActivityScore: 87.5,
-      createdAt: new Date()
-    }
-  }
-
-  async getFollowersHistory(): Promise<FollowersHistory[]> {
-    const history: FollowersHistory[] = []
-    const startDate = new Date('2024-01-01')
-    for (let i = 0; i < 30; i++) {
-      const date = new Date(startDate)
-      date.setDate(date.getDate() + i)
-      history.push({
-        date: date.toISOString().split('T')[0],
-        count: 25000 + Math.floor(Math.random() * 1000)
-      })
-    }
-    return history
-  }
-
-  async getGrowthPrediction(): Promise<GrowthPrediction> {
-    return {
-      percentage: 12.5,
-      confidenceScore: 85,
-      timeframe: '1month'
-    }
-  }
-
-  async getDemographics(): Promise<Demographics> {
-    return {
-      ageRanges: [
-        { range: '18-24', percentage: 35 },
-        { range: '25-34', percentage: 45 },
-        { range: '35-44', percentage: 15 },
-        { range: '45+', percentage: 5 }
-      ],
-      genderDistribution: [
-        { gender: 'female', percentage: 65 },
-        { gender: 'male', percentage: 35 }
-      ],
-      topLocations: [
-        { location: 'Paris, France', percentage: 30 },
-        { location: 'London, UK', percentage: 25 },
-        { location: 'New York, USA', percentage: 20 },
-        { location: 'Tokyo, Japan', percentage: 15 },
-        { location: 'Other', percentage: 10 }
-      ]
-    }
-  }
-
-  async getAudienceQuality(): Promise<AudienceQuality> {
-    return {
-      engagementRate: 4.8,
-      authenticity: 92.5,
-      botPercentage: 3.2,
-      activeFollowers: 23200
-    }
-  }
-
-  async getRecentPosts(): Promise<Post[]> {
-    return Array(6).fill(null).map((_, i) => ({
-      id: i + 1,
-      externalId: `post_${i + 1}`,
-      type: 'image',
-      caption: 'Sample post caption with #hashtags and @mentions',
-      mediaUrl: `https://picsum.photos/400/400?random=${i}`,
-      likesCount: 1200 + Math.floor(Math.random() * 800),
-      commentsCount: 50 + Math.floor(Math.random() * 50),
-      engagement: 4.5 + Math.random(),
-      postedAt: new Date(Date.now() - i * 24 * 60 * 60 * 1000),
-      location: undefined,
-      createdAt: new Date()
-    }))
-  }
-
-  async getBenchmarks(): Promise<Benchmark[]> {
-    return [
-      {
-        id: 1,
-        competitorUsername: 'competitor1',
-        followersCount: 28500,
-        engagementRate: 5.2,
-        postFrequency: 4.5,
-        topHashtags: ['#marketing', '#digital', '#growth'],
-        createdAt: new Date()
-      },
-      {
-        id: 2,
-        competitorUsername: 'competitor2',
-        followersCount: 22000,
-        engagementRate: 4.1,
-        postFrequency: 3.8,
-        topHashtags: ['#socialmedia', '#instagram', '#content'],
-        createdAt: new Date()
-      }
-    ]
-  }
-
-  async getKPIFinanciers(): Promise<KPIFinancier> {
-    return {
-      revenue: {
-        sponsoredPosts: 5800,
-        affiliateMarketing: 2400,
-        productSales: 3200,
-        coaching: 1500
-      },
-      currentPeriod: 'Mars 2024'
-    }
-  }
-}
-
-export default new MockService()
-
+/** Chiffres d'exemple de l'aperçu de la page d'accueil, jamais ceux d'un compte. */
 export function getMockDashboardData(): DashboardData {
-  console.log('Getting mock dashboard data')
-  const data = {
+  return {
     user: {
       id: 1,
       username: '@johndoe',
@@ -236,6 +90,27 @@ export function getMockDashboardData(): DashboardData {
         { id: 3, text: '2-3 Reels par semaine' }
       ]
     },
+    interactions: { likes: 6500, comments: 2000, saves: 500, shares: 1000 },
+    recentPosts: [
+      {
+        id: 1,
+        thumbnail: 'https://picsum.photos/200',
+        caption: 'Comment optimiser votre stratégie marketing sur Instagram #marketing',
+        permalink: '#',
+        likes: 245,
+        comments: 18,
+        postedAt: '2024-03-01'
+      },
+      {
+        id: 2,
+        thumbnail: 'https://picsum.photos/201',
+        caption: 'Les tendances à suivre pour augmenter votre engagement #trends',
+        permalink: '#',
+        likes: 189,
+        comments: 12,
+        postedAt: '2024-02-26'
+      }
+    ],
     hashtags: {
       top: [
         { name: 'marketing', engagement: 5.2, posts: 12.5 },
@@ -248,6 +123,4 @@ export function getMockDashboardData(): DashboardData {
       ]
     }
   }
-  console.log('Mock data created:', data)
-  return data
-} 
+}

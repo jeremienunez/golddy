@@ -27,6 +27,24 @@ export interface GrowthPrediction {
   confidenceScore: number
 }
 
+/** Totaux d'interactions sur les publications importées. */
+export interface Interactions {
+  likes: number
+  comments: number
+  saves: number
+  shares: number
+}
+
+export interface RecentPost {
+  id: number
+  caption: string | null
+  thumbnail: string
+  permalink: string
+  likes: number
+  comments: number
+  postedAt: string
+}
+
 export interface Demographics {
   ageRanges: Array<{
     range: string
@@ -155,4 +173,6 @@ export interface DashboardData {
   mlInsights: MLInsights
   benchmarks: Benchmarks
   hashtags: Hashtags
+  interactions: Interactions
+  recentPosts: RecentPost[]
 } 
