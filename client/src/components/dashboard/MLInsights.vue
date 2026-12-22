@@ -43,4 +43,5 @@ import type { MLInsights } from '../../types/entities'
 
 defineProps<{
   insights: MLInsights
-}>()</script> 
+}>()
+</script>

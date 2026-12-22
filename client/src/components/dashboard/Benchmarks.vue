@@ -56,4 +56,5 @@ import type { Benchmarks } from '../../types/entities'
 
 defineProps<{
   benchmarks: Benchmarks
-}>()</script> 
+}>()
+</script>
