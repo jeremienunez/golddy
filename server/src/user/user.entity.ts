@@ -21,7 +21,6 @@ import { Demographics } from '../demographics/demographics.entity';
 import { Feedback } from '../feedback/feedback.entity';
 import { GrowthPrediction } from '../growth-predictions/growth-prediction.entity';
 import { Integration } from '../integrations/integration.entity';
-import { Location } from '../locations/location.entity';
 import { Notification } from '../notifications/notification.entity';
 import { Recommendation } from '../recommendations/recommendation.entity';
 import { DataVersion } from '../instagram/entities/data-version.entity';
@@ -116,9 +115,6 @@ export class User {
 
   @OneToMany(() => Integration, (integration: Integration) => integration.user, { lazy: true })
   integrations: Promise<Integration[]>;
-
-  @OneToMany(() => Location, (location: Location) => location.posts, { lazy: true })
-  locations: Location[];
 
   @OneToMany(() => Notification, (notification: Notification) => notification.user, { lazy: true })
   notifications: Promise<Notification[]>;

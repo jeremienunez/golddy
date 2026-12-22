@@ -1,0 +1,414 @@
+{
+  "profile": {
+    "id": "17840000000000001",
+    "username": "compte_exemple",
+    "name": "Compte exemple",
+    "biography": "Compte fictif, pour les tests",
+    "followers_count": 2000
+  },
+  "media": {
+    "data": [
+      {
+        "id": "17900000000000001",
+        "media_type": "IMAGE",
+        "media_product_type": "FEED",
+        "media_url": "https://example.com/media/1.jpg",
+        "permalink": "https://www.instagram.com/p/EXEMPLE1/",
+        "timestamp": "2026-11-02T08:00:00+0000",
+        "like_count": 80,
+        "comments_count": 20,
+        "insights": {
+          "data": [
+            {
+              "name": "reach",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 900
+                }
+              ]
+            },
+            {
+              "name": "saved",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "name": "shares",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 5
+                }
+              ]
+            }
+          ]
+        },
+        "caption": "Premier café de l'année ☕ #café #Lyon"
+      },
+      {
+        "id": "17900000000000002",
+        "media_type": "VIDEO",
+        "media_product_type": "REELS",
+        "media_url": "https://example.com/media/2.jpg",
+        "permalink": "https://www.instagram.com/p/EXEMPLE2/",
+        "timestamp": "2026-11-10T18:30:00+0000",
+        "like_count": 300,
+        "comments_count": 60,
+        "insights": {
+          "data": [
+            {
+              "name": "reach",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 4000
+                }
+              ]
+            },
+            {
+              "name": "saved",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 80
+                }
+              ]
+            },
+            {
+              "name": "shares",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 45
+                }
+              ]
+            }
+          ]
+        },
+        "caption": "Visite d'atelier avec @marie.dupont #artisanat #lyon"
+      },
+      {
+        "id": "17900000000000003",
+        "media_type": "CAROUSEL_ALBUM",
+        "media_product_type": "FEED",
+        "media_url": "https://example.com/media/3.jpg",
+        "permalink": "https://www.instagram.com/p/EXEMPLE3/",
+        "timestamp": "2026-11-18T18:00:00+0000",
+        "like_count": 150,
+        "comments_count": 30,
+        "insights": {
+          "data": [
+            {
+              "name": "reach",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 1500
+                }
+              ]
+            },
+            {
+              "name": "saved",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 60
+                }
+              ]
+            },
+            {
+              "name": "shares",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 12
+                }
+              ]
+            }
+          ]
+        },
+        "caption": "Trois adresses à tester #lyon #adresses"
+      },
+      {
+        "id": "17900000000000004",
+        "media_type": "IMAGE",
+        "media_product_type": "FEED",
+        "media_url": "https://example.com/media/4.jpg",
+        "permalink": "https://www.instagram.com/p/EXEMPLE4/",
+        "timestamp": "2026-11-24T07:15:00+0000",
+        "like_count": 40,
+        "comments_count": 4,
+        "insights": {
+          "data": [
+            {
+              "name": "reach",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 500
+                }
+              ]
+            },
+            {
+              "name": "saved",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "name": "shares",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "17900000000000005",
+        "media_type": "VIDEO",
+        "media_product_type": "REELS",
+        "media_url": "https://example.com/media/5.jpg",
+        "permalink": "https://www.instagram.com/p/EXEMPLE5/",
+        "timestamp": "2026-12-01T18:45:00+0000",
+        "like_count": 220,
+        "comments_count": 30,
+        "insights": {
+          "data": [
+            {
+              "name": "reach",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 2600
+                }
+              ]
+            },
+            {
+              "name": "saved",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 35
+                }
+              ]
+            },
+            {
+              "name": "shares",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 30
+                }
+              ]
+            }
+          ]
+        },
+        "caption": "Coulisses 🎬 #artisanat"
+      },
+      {
+        "id": "17900000000000006",
+        "media_type": "IMAGE",
+        "media_product_type": "FEED",
+        "media_url": "https://example.com/media/6.jpg",
+        "permalink": "https://www.instagram.com/p/EXEMPLE6/",
+        "timestamp": "2026-12-08T12:00:00+0000",
+        "like_count": 90,
+        "comments_count": 10,
+        "insights": {
+          "data": [
+            {
+              "name": "reach",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 1000
+                }
+              ]
+            },
+            {
+              "name": "saved",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 8
+                }
+              ]
+            },
+            {
+              "name": "shares",
+              "period": "lifetime",
+              "values": [
+                {
+                  "value": 3
+                }
+              ]
+            }
+          ]
+        },
+        "caption": "Bilan du mois #lyon"
+      }
+    ]
+  },
+  "demographics": [
+    {
+      "data": [
+        {
+          "name": "follower_demographics",
+          "period": "lifetime",
+          "total_value": {
+            "breakdowns": [
+              {
+                "dimension_keys": [
+                  "age"
+                ],
+                "results": [
+                  {
+                    "dimension_values": [
+                      "18-24"
+                    ],
+                    "value": 300
+                  },
+                  {
+                    "dimension_values": [
+                      "25-34"
+                    ],
+                    "value": 500
+                  },
+                  {
+                    "dimension_values": [
+                      "35-44"
+                    ],
+                    "value": 150
+                  },
+                  {
+                    "dimension_values": [
+                      "55-64"
+                    ],
+                    "value": 30
+                  },
+                  {
+                    "dimension_values": [
+                      "65+"
+                    ],
+                    "value": 20
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "name": "follower_demographics",
+          "period": "lifetime",
+          "total_value": {
+            "breakdowns": [
+              {
+                "dimension_keys": [
+                  "gender"
+                ],
+                "results": [
+                  {
+                    "dimension_values": [
+                      "F"
+                    ],
+                    "value": 600
+                  },
+                  {
+                    "dimension_values": [
+                      "M"
+                    ],
+                    "value": 350
+                  },
+                  {
+                    "dimension_values": [
+                      "U"
+                    ],
+                    "value": 50
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "name": "follower_demographics",
+          "period": "lifetime",
+          "total_value": {
+            "breakdowns": [
+              {
+                "dimension_keys": [
+                  "country"
+                ],
+                "results": [
+                  {
+                    "dimension_values": [
+                      "FR"
+                    ],
+                    "value": 900
+                  },
+                  {
+                    "dimension_values": [
+                      "BE"
+                    ],
+                    "value": 100
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "name": "follower_demographics",
+          "period": "lifetime",
+          "total_value": {
+            "breakdowns": [
+              {
+                "dimension_keys": [
+                  "city"
+                ],
+                "results": [
+                  {
+                    "dimension_values": [
+                      "Lyon, Auvergne-Rhône-Alpes"
+                    ],
+                    "value": 700
+                  },
+                  {
+                    "dimension_values": [
+                      "Paris, Île-de-France"
+                    ],
+                    "value": 300
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

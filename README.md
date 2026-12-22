@@ -100,6 +100,21 @@ yarn dev
 
 Tests : `yarn test` et `yarn test:e2e` (base PostgreSQL requise) dans `server/`, `yarn build` (types et compilation) dans `client/`.
 
+## 📥 Importer un compte
+
+Le tableau de bord se remplit avec un fichier JSON, depuis le bouton « Importer un fichier ». Ce fichier réunit les réponses de l'API officielle d'Instagram, telles quelles, pour un compte professionnel dont vous êtes titulaire :
+
+| Clé | Requête | |
+| --- | --- | --- |
+| `profile` | `GET /me?fields=id,username,name,biography,profile_picture_url,followers_count` | requis |
+| `media` | `GET /me/media?fields=id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,insights.metric(reach,saved,shares)` | requis |
+| `demographics` | liste des réponses de `GET /me/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=…` pour `age`, `gender`, `country` et `city` | facultatif |
+
+Exemple fictif : [`server/test/fixtures/instagram-export.json`](server/test/fixtures/instagram-export.json). Golddy n'appelle pas encore cette API lui-même. L'export « Télécharger vos informations » d'Instagram ne convient pas : il n'a pas ce format.
+
+- Taux d'engagement d'une publication : (likes + commentaires) / abonnés × 100.
+- Chaque import ajoute un relevé d'abonnés, un par jour. La projection à 30 jours prolonge la tendance des 90 derniers jours et demande au moins 7 jours de relevés.
+
 ## 🔧 Utilisation
 
 1. **Fetch des Données**

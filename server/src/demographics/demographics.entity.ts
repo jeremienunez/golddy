@@ -44,21 +44,21 @@ export class Demographics {
     count: number;
   }>;
 
-  @Column({ type: 'jsonb', name: 'languages' })
+  @Column({ type: 'jsonb', name: 'languages', nullable: true })
   languages: Array<{
     language: string;
     percentage: number;
     count: number;
   }>;
 
-  @Column({ type: 'jsonb', name: 'interests' })
+  @Column({ type: 'jsonb', name: 'interests', nullable: true })
   interests: Array<{
     category: string;
     percentage: number;
     count: number;
   }>;
 
-  @Column({ type: 'jsonb', name: 'activity_times' })
+  @Column({ type: 'jsonb', name: 'activity_times', nullable: true })
   activityTimes: {
     weekday: {
       morning: number;
@@ -77,7 +77,7 @@ export class Demographics {
   @Column({ type: 'jsonb', name: 'location_distribution' })
   locationDistribution: Record<string, number>;
 
-  @Column({ type: 'jsonb', name: 'follower_types' })
+  @Column({ type: 'jsonb', name: 'follower_types', nullable: true })
   followerTypes: {
     regular: number;
     business: number;
@@ -90,7 +90,7 @@ export class Demographics {
   @Column({ type: 'float8', name: 'engagement_rate' })
   engagementRate: number;
 
-  @Column({ type: 'jsonb', name: 'growth_metrics' })
+  @Column({ type: 'jsonb', name: 'growth_metrics', nullable: true })
   growthMetrics: {
     daily: number;
     weekly: number;
@@ -98,7 +98,7 @@ export class Demographics {
     yearToDate: number;
   };
 
-  @Column({ type: 'float', name: 'verified_followers_percentage' })
+  @Column({ type: 'float', name: 'verified_followers_percentage', nullable: true })
   verifiedFollowersPercentage: number;
 
   @Column({ type: 'int', nullable: true })

@@ -11,6 +11,9 @@ import { InstagramDataSyncService } from './services/data-sync.service';
 import { InstagramGrowthPredictionService } from './services/growth-prediction.service';
 import { InstagramBenchmarkService } from './services/benchmark.service';
 import { InstagramController } from './instagram.controller';
+import { DashboardController } from './dashboard.controller';
+import { DashboardService } from './services/dashboard.service';
+import { InstagramImportService } from './services/import.service';
 import { instagramApiConfig } from './config/api.config';
 import { InstagramAudienceQualityService } from './services/audience-quality.service';
 import { InstagramStatisticalAnalysisService } from './services/statistical-analysis.service';
@@ -51,8 +54,10 @@ import { Recommendation } from '../recommendations/recommendation.entity';
       Recommendation
     ])
   ],
-  controllers: [InstagramController],
+  controllers: [InstagramController, DashboardController],
   providers: [
+    InstagramImportService,
+    DashboardService,
     InstagramScraperService,
     InstagramAnalyticsService,
     InstagramHashtagService,

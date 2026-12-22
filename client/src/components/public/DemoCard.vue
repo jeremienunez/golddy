@@ -23,12 +23,12 @@
                 </div>
               </div>
               <div class="h-[300px]">
-                <GrowthSection :prediction="data.growthPrediction" :history="data.followersHistory" />
+                <GrowthSection :history="data.followersHistory" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-4 mt-4">
-              <EngagementChart />
-              <RecentPosts />
+              <EngagementChart :interactions="data.interactions" />
+              <RecentPosts :posts="data.recentPosts" />
             </div>
             <div class="grid grid-cols-3 gap-4 mt-4">
               <div class="bg-gradient-to-br from-gray-900/50 to-gray-900/30 backdrop-blur-xl border border-gray-800/50 rounded-xl p-4">

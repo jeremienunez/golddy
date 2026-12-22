@@ -8,7 +8,7 @@
       />
     </div>
     <div class="mt-4 grid grid-cols-2 gap-4">
-      <div v-for="(item, index) in engagementTypes" :key="index" class="flex items-center gap-2">
+      <div v-for="(item, index) in items" :key="index" class="flex items-center gap-2">
         <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: item.color }"></div>
         <span class="text-sm text-gray-400">{{ item.label }}: {{ item.value }}%</span>
       </div>
@@ -20,21 +20,32 @@
 import { computed } from 'vue'
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js'
 import { Pie } from 'vue-chartjs'
+import type { Interactions } from '../../types/entities'
 
 ChartJS.register(ArcElement, Tooltip, Legend)
 
-const engagementTypes = [
-  { label: 'Likes', value: 65, color: '#3B82F6' },
-  { label: 'Commentaires', value: 20, color: '#10B981' },
-  { label: 'Partages', value: 10, color: '#8B5CF6' },
-  { label: 'Sauvegardes', value: 5, color: '#F59E0B' }
-]
+const props = defineProps<{
+  interactions: Interactions
+}>()
+
+/** Part de chaque type d'interaction, en pourcentage. */
+const items = computed(() => {
+  const { likes, comments, shares, saves } = props.interactions
+  const total = likes + comments + shares + saves
+  const share = (count: number) => (total > 0 ? Math.round((count / total) * 100) : 0)
+  return [
+    { label: 'Likes', value: share(likes), color: '#3B82F6' },
+    { label: 'Commentaires', value: share(comments), color: '#10B981' },
+    { label: 'Partages', value: share(shares), color: '#8B5CF6' },
+    { label: 'Sauvegardes', value: share(saves), color: '#F59E0B' }
+  ]
+})
 
 const chartData = computed(() => ({
-  labels: engagementTypes.map(type => type.label),
+  labels: items.value.map(type => type.label),
   datasets: [{
-    data: engagementTypes.map(type => type.value),
-    backgroundColor: engagementTypes.map(type => type.color),
+    data: items.value.map(type => type.value),
+    backgroundColor: items.value.map(type => type.color),
     borderWidth: 0
   }]
 }))
