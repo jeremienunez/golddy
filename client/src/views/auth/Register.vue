@@ -21,6 +21,8 @@
               v-model="username"
               name="username"
               type="text"
+              minlength="3"
+              maxlength="50"
               required
               class="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-700 bg-gray-900 text-white placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
               placeholder="Nom d'utilisateur"
@@ -45,6 +47,7 @@
               v-model="password"
               name="password"
               type="password"
+              minlength="8"
               required
               class="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-700 bg-gray-900 text-white placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
               placeholder="Mot de passe"
@@ -64,11 +67,13 @@
           </div>
         </div>
 
+        <p v-if="errorMessage" role="alert" class="text-sm text-red-400">{{ errorMessage }}</p>
+
         <div>
           <button
             type="submit"
             class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            :disabled="loading || password !== confirmPassword"
+            :disabled="loading"
           >
             <span v-if="loading">Inscription en cours...</span>
             <span v-else>S'inscrire</span>
@@ -82,26 +87,31 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { apiErrorMessage, useAuthStore } from '../../store/auth'
 
 const router = useRouter()
+const auth = useAuthStore()
 
 const username = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const loading = ref(false)
+const errorMessage = ref('')
 
 const handleRegister = async () => {
   if (password.value !== confirmPassword.value) {
+    errorMessage.value = 'Les deux mots de passe sont différents.'
     return
   }
 
   loading.value = true
+  errorMessage.value = ''
   try {
-    // Pour le dev, on redirige directement
+    await auth.register({ username: username.value, email: email.value, password: password.value })
     router.push('/dashboard')
   } catch (error) {
-    console.error('Erreur d\'inscription:', error)
+    errorMessage.value = apiErrorMessage(error)
   } finally {
     loading.value = false
   }

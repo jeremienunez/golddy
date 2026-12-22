@@ -40,6 +40,8 @@
           </div>
         </div>
 
+        <p v-if="errorMessage" role="alert" class="text-sm text-red-400">{{ errorMessage }}</p>
+
         <div>
           <button
             type="submit"
@@ -58,7 +60,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '../../store/auth'
+import { apiErrorMessage, useAuthStore } from '../../store/auth'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -66,14 +68,16 @@ const auth = useAuthStore()
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
+const errorMessage = ref('')
 
 const handleLogin = async () => {
   loading.value = true
+  errorMessage.value = ''
   try {
     await auth.login({ email: email.value, password: password.value })
     router.push('/dashboard')
   } catch (error) {
-    console.error('Erreur de connexion:', error)
+    errorMessage.value = apiErrorMessage(error)
   } finally {
     loading.value = false
   }
