@@ -1,5 +1,5 @@
 import api from './api'
-import type { FollowersHistory, Interactions, RecentPost } from '../types/entities'
+import type { FollowersHistory, HashtagInsight, Interactions, RecentPost, TimeSlotInsight } from '../types/entities'
 
 interface Share {
   percentage: number
@@ -27,11 +27,15 @@ export interface AccountDashboard {
     topCities: (Share & { city: string })[]
     topCountries: (Share & { country: string })[]
   } | null
+  hashtags: HashtagInsight[]
+  timing: TimeSlotInsight[]
   recentPosts: RecentPost[]
 }
 
 export async function fetchDashboard(): Promise<AccountDashboard> {
-  const { data } = await api.get<AccountDashboard>('/dashboard')
+  const { data } = await api.get<AccountDashboard>('/dashboard', {
+    params: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+  })
   return data
 }
 

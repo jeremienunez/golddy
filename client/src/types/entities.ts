@@ -35,6 +35,18 @@ export interface Interactions {
   shares: number
 }
 
+export interface HashtagInsight {
+  tag: string
+  posts: number
+  engagementRate: number
+}
+
+export interface TimeSlotInsight {
+  startHour: number
+  posts: number
+  engagementRate: number
+}
+
 export interface RecentPost {
   id: number
   caption: string | null

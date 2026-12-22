@@ -60,7 +60,13 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <RecentPosts v-if="data.recentPosts.length" :posts="data.recentPosts" class="lg:col-span-2" />
+          <div class="lg:col-span-2 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <HashtagAnalytics :hashtags="data.hashtags" />
+              <PublishingHours :slots="data.timing" />
+            </div>
+            <RecentPosts v-if="data.recentPosts.length" :posts="data.recentPosts" />
+          </div>
           <div v-if="demographics" class="space-y-4">
             <section :class="panel">
               <h3 class="text-sm font-medium text-gray-400 mb-4">Répartition par âge</h3>
@@ -92,6 +98,8 @@ import GrowthSection from '../components/dashboard/GrowthSection.vue'
 import DemographicsSection from '../components/dashboard/DemographicsSection.vue'
 import EngagementChart from '../components/dashboard/EngagementChart.vue'
 import RecentPosts from '../components/dashboard/RecentPosts.vue'
+import HashtagAnalytics from '../components/dashboard/HashtagAnalytics.vue'
+import PublishingHours from '../components/dashboard/PublishingHours.vue'
 
 const panel =
   'bg-gradient-to-br from-gray-900/50 to-gray-900/30 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6'
