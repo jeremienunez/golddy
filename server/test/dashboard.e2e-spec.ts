@@ -6,6 +6,9 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import * as fixture from './fixtures/instagram-export.json';
 
+// Aucun appel à l'API tierce pendant les tests, quel que soit l'environnement
+process.env.RAPID_API_KEY = '';
+
 jest.setTimeout(20000);
 
 describe('Import and dashboard (e2e)', () => {
@@ -122,6 +125,36 @@ describe('Import and dashboard (e2e)', () => {
     });
     expect(body.recentPosts).toHaveLength(5);
     expect(body.recentPosts[0].caption).toBe('Bilan du mois #lyon');
+  });
+
+  it('ranks the hashtags and publishing hours of the imported posts', async () => {
+    const { body } = await call('alice', 'get', '/dashboard').expect(200);
+    // #artisanat : (18 + 12,5) / 2 ; #lyon : (5 + 18 + 9 + 5) / 4
+    expect(body.hashtags).toEqual([
+      expect.objectContaining({
+        tag: 'artisanat',
+        posts: 2,
+        engagementRate: 15.25,
+      }),
+      expect.objectContaining({ tag: 'lyon', posts: 4, engagementRate: 9.25 }),
+    ]);
+    expect(body.timing[0]).toMatchObject({ startHour: 18, posts: 3 });
+
+    await call('alice', 'get', '/dashboard?timeZone=nowhere').expect(400);
+  });
+
+  it('bases recommendations on the imported posts, without any third party', async () => {
+    const { body } = await call(
+      'alice',
+      'get',
+      `/instagram/recommendations/alice_import_${suffix}`,
+    ).expect(200);
+    const details = (type: string) =>
+      body.find((recommendation) => recommendation.type === type)?.details;
+
+    expect(details('hashtags')).toContain('#artisanat (15.25%)');
+    expect(details('timing')).toContain('between 18:00 and 21:00');
+    expect(details('security')).toBeUndefined();
   });
 
   it('updates the same posts and the reading of the day on a new import', async () => {
