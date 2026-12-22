@@ -6,7 +6,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { forwardRef } from '@nestjs/common';
+import { Exclude } from 'class-transformer';
 import { Post } from '../posts/post.entity';
 import { Collaboration } from '../collaborations/collaboration.entity';
 import { SocialNetwork } from '../social_networks/social_network.entity';
@@ -37,6 +37,7 @@ export class User {
   @Column({ length: 100, unique: true })
   email: string;
 
+  @Exclude()
   @Column({ length: 255, name: 'password_hash' })
   passwordHash: string;
 
@@ -55,6 +56,7 @@ export class User {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
+  @Exclude()
   @Column({ name: 'two_factor_secret', type: 'text', nullable: true })
   twoFactorSecret: string;
 

@@ -21,18 +21,35 @@
 
         <!-- Auth Buttons -->
         <div class="flex items-center gap-4">
-          <router-link 
-            to="/login"
-            class="px-4 py-1.5 rounded-lg text-white/70 hover:text-white transition-colors"
-          >
-            Se connecter
-          </router-link>
-          <router-link 
-            to="/register"
-            class="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-all duration-300"
-          >
-            S'inscrire
-          </router-link>
+          <template v-if="auth.isAuthenticated">
+            <router-link
+              to="/dashboard"
+              class="px-4 py-1.5 rounded-lg text-white/70 hover:text-white transition-colors"
+            >
+              Tableau de bord
+            </router-link>
+            <button
+              type="button"
+              class="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-all duration-300"
+              @click="signOut"
+            >
+              Se déconnecter
+            </button>
+          </template>
+          <template v-else>
+            <router-link 
+              to="/login"
+              class="px-4 py-1.5 rounded-lg text-white/70 hover:text-white transition-colors"
+            >
+              Se connecter
+            </router-link>
+            <router-link 
+              to="/register"
+              class="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-all duration-300"
+            >
+              S'inscrire
+            </router-link>
+          </template>
         </div>
       </div>
     </div>
@@ -41,6 +58,16 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '../store/auth'
+
+const router = useRouter()
+const auth = useAuthStore()
+
+const signOut = () => {
+  auth.logout()
+  router.push('/login')
+}
 
 const scrolled = ref(false)
 

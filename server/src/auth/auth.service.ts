@@ -24,12 +24,12 @@ export class AuthService {
     return null;
   }
 
-  async login(user: User) {
+  async login(user: User, twoFactorVerified = false) {
     const payload = { 
       sub: user.id, 
       email: user.email,
       twoFactorEnabled: user.isTwoFactorEnabled,
-      twoFactorVerified: false
+      twoFactorVerified
     };
     
     return {
@@ -52,18 +52,7 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
     
-    const isValid = await this.twoFactorService.verifyTwoFactorCode(user, code);
-    if (isValid) {
-      // Update JWT with 2FA verification
-      const payload = { 
-        sub: user.id, 
-        email: user.email,
-        twoFactorEnabled: user.isTwoFactorEnabled,
-        twoFactorVerified: true
-      };
-      return true;
-    }
-    return false;
+    return this.twoFactorService.verifyTwoFactorCode(user, code);
   }
 
   async getUserByEmail(email: string): Promise<User> {

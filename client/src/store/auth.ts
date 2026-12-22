@@ -1,40 +1,69 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import axios from 'axios'
-
-const API_URL = 'http://localhost:3000/api'
+import { isAxiosError } from 'axios'
+import api from '../services/api'
 
 interface LoginCredentials {
   email: string
   password: string
 }
 
-export const useAuthStore = defineStore('auth', () => {
-  const isAuthenticated = ref(false)
-  const user = ref(null)
+interface RegisterDetails extends LoginCredentials {
+  username: string
+}
 
-  function login(_credentials: LoginCredentials) {
-    // Pour le dev, on simule une connexion réussie
-    isAuthenticated.value = true
-    return Promise.resolve()
+export interface AuthUser {
+  id: number
+  username: string
+  email: string
+  isTwoFactorEnabled: boolean
+}
+
+/** Message lisible pour une erreur de l'API (NestJS renvoie un texte ou une liste). */
+export function apiErrorMessage(error: unknown): string {
+  if (isAxiosError(error)) {
+    if (!error.response) return "L'API est injoignable."
+    if (error.response.status === 401) return 'Email ou mot de passe incorrect.'
+    if (error.response.status === 409) return "Cet email ou ce nom d'utilisateur est déjà pris."
+    const message = error.response.data?.message
+    return Array.isArray(message) ? message.join(', ') : message ?? 'Une erreur est survenue.'
+  }
+  return error instanceof Error ? error.message : 'Une erreur est survenue.'
+}
+
+export const useAuthStore = defineStore('auth', () => {
+  const user = ref<AuthUser | null>(null)
+  const isAuthenticated = computed(() => user.value !== null)
+
+  async function login(credentials: LoginCredentials) {
+    const { data } = await api.post('/auth/login', credentials)
+    if (data.requiresTwoFactor) {
+      throw new Error("La double authentification n'est pas encore prise en charge par l'interface.")
+    }
+    localStorage.setItem('token', data.access_token)
+    await checkAuth()
+  }
+
+  async function register({ username, email, password }: RegisterDetails) {
+    await api.post('/users', { username, email, password, socialNetwork: 'instagram' })
+    await login({ email, password })
   }
 
   function logout() {
-    isAuthenticated.value = false
+    localStorage.removeItem('token')
     user.value = null
   }
 
-  async function checkAuth() {
+  /** Relit le profil avec le jeton conservé ; un jeton refusé est oublié. */
+  async function checkAuth(): Promise<boolean> {
+    if (!localStorage.getItem('token')) return false
     try {
-      const response = await axios.get(`${API_URL}/auth/me`, {
-        withCredentials: true
-      })
-      user.value = response.data
-      return response.data
+      const { data } = await api.get<AuthUser>('/auth/profile')
+      user.value = data
+      return true
     } catch (error) {
-      user.value = null
-      localStorage.removeItem('user')
-      throw error
+      if (isAxiosError(error) && error.response?.status === 401) logout()
+      return false
     }
   }
 
@@ -42,7 +71,8 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     user,
     login,
+    register,
     logout,
     checkAuth
   }
-}) 
+})

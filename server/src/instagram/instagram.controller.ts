@@ -1,4 +1,6 @@
-import { Controller, Get, Post, Put, Body, Query, Param, ParseIntPipe, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Put, Body, Query, Param, ParseIntPipe, NotFoundException, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OwnAccountGuard } from '../auth/guards/own-account.guard';
 import { InstagramScraperService } from './services/scraper.service';
 import { InstagramAnalyticsService } from './services/analytics.service';
 import { InstagramHashtagService } from './services/hashtag.service';
@@ -28,6 +30,7 @@ import { Recommendation } from '../recommendations/recommendation.entity';
 import { AudienceRecommendation, RecommendationResponse } from './types/audience-recommendation.types';
 
 @Controller('instagram')
+@UseGuards(JwtAuthGuard, OwnAccountGuard)
 export class InstagramController {
   constructor(
     private readonly scraperService: InstagramScraperService,

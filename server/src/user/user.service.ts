@@ -16,13 +16,16 @@ export class UserService {
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
-    // Check if user with email already exists
+    // Check if user with email or username already exists
     const existingUser = await this.userRepository.findOne({
-      where: { email: createUserDto.email },
+      where: [
+        { email: createUserDto.email },
+        { username: createUserDto.username },
+      ],
     });
 
     if (existingUser) {
-      throw new ConflictException('User with this email already exists');
+      throw new ConflictException('User with this email or username already exists');
     }
 
     // Hash password
