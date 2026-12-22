@@ -105,12 +105,8 @@ const chartOptions: ChartOptions<'line'> = {
           size: 11
         },
         padding: 10,
-        callback: (value: number | string) => {
-          if (Number(value) >= 1000) {
-            return (Number(value) / 1000).toFixed(0) + 'k'
-          }
-          return value
-        }
+        precision: 0,
+        callback: (value: number | string) => Number(value).toLocaleString('fr-FR')
       }
     },
     x: {
