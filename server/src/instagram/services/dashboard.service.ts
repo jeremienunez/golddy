@@ -5,9 +5,11 @@ import { Demographics } from '../../demographics/demographics.entity';
 import { FollowersHistory } from '../../followers_history/followers_history.entity';
 import { Post } from '../../posts/post.entity';
 import { User } from '../../user/user.entity';
+import { analyseHashtags, analyseTiming } from '../content-insights';
 import { projectGrowth } from '../metrics';
 
 const RECENT_POSTS = 5;
+const TOP_HASHTAGS = 8;
 
 @Injectable()
 export class DashboardService {
@@ -23,7 +25,7 @@ export class DashboardService {
   ) {}
 
   /** Une section sans donnée vaut `null` ou une liste vide, jamais un exemple. */
-  async getDashboard(userId: number) {
+  async getDashboard(userId: number, timeZone?: string) {
     const [user, posts, history, demographics] = await Promise.all([
       this.userRepository.findOneByOrFail({ id: userId }),
       this.postRepository.find({
@@ -60,6 +62,8 @@ export class DashboardService {
         topCities: demographics.topCities.slice(0, 5),
         topCountries: demographics.topCountries.slice(0, 5),
       },
+      hashtags: analyseHashtags(posts).slice(0, TOP_HASHTAGS),
+      timing: analyseTiming(posts, timeZone),
       recentPosts: posts.slice(0, RECENT_POSTS).map((post) => ({
         id: post.id,
         type: post.type,

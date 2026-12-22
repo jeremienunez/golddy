@@ -2,11 +2,64 @@
 
 ## 🎯 Concept
 
-Golddy est une plateforme d'analytics avancée qui transforme les données brutes Instagram en insights actionnables pour les influenceurs. Le concept clé est la relation entre les données :
+Golddy transforme les données Instagram d'un influenceur en indicateurs lisibles. Le concept clé est la relation entre les données :
 
 ```
 Instagram Data → Entités Relationnelles → Métriques Calculées → Insights
 ```
+
+## 📍 État du projet
+
+| Partie | État |
+| --- | --- |
+| Comptes : inscription, connexion, données privées | Fonctionne |
+| Import d'un fichier au format de l'API officielle | Fonctionne |
+| Tableau de bord : abonnés, engagement, démographie, publications | Fonctionne sur les données importées |
+| Hashtags et heures de publication, recommandations associées | Fonctionne sur les données importées |
+| Double authentification | Incomplète : le code n'est jamais envoyé, ne pas l'activer |
+| Connexion directe à l'API d'Instagram | À faire |
+| Revenus, affinité avec les marques, qualité d'audience dans l'interface | À faire |
+| Modèle TensorFlow des recommandations | Désactivé : il n'a jamais été entraîné |
+| Agents Python (`ml/`) | Non reliés à l'API ; `trend_analysis_agent.py` et `growth_strategy_agent.py` ont une erreur de syntaxe, et `translator.py` ne traduit pas |
+| Scraper (`scrapper/`, `scraper.service.ts`) | Hors API officielle et non utilisé par le tableau de bord ; `run_instagram_ml.py` importe un paquet absent du dépôt |
+
+## 🚀 Installation
+
+Prérequis : Node 22 (TensorFlow.js ne fonctionne pas au-delà), Yarn 1 et PostgreSQL 16. Redis est facultatif.
+
+```bash
+# API : http://localhost:3001
+cd server
+cp .env.example .env        # renseigner DB_* et JWT_SECRET
+yarn install
+yarn migration:run          # crée le schéma sur une base vide
+yarn start:dev
+
+# Interface : http://localhost:5173
+cd client
+cp .env.example .env
+yarn install
+yarn dev
+```
+
+Tests : `yarn test` et `yarn test:e2e` (base PostgreSQL requise) dans `server/`, `yarn build` (types et compilation) dans `client/`.
+
+## 📥 Importer un compte
+
+Le tableau de bord se remplit avec un fichier JSON, depuis le bouton « Importer un fichier ». Ce fichier réunit les réponses de l'API officielle d'Instagram, telles quelles, pour un compte professionnel dont vous êtes titulaire :
+
+| Clé | Requête | |
+| --- | --- | --- |
+| `profile` | `GET /me?fields=id,username,name,biography,profile_picture_url,followers_count` | requis |
+| `media` | `GET /me/media?fields=id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,insights.metric(reach,saved,shares)` | requis |
+| `demographics` | liste des réponses de `GET /me/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=…` pour `age`, `gender`, `country` et `city` | facultatif |
+
+Exemple fictif : [`server/test/fixtures/instagram-export.json`](server/test/fixtures/instagram-export.json). Golddy n'appelle pas encore cette API lui-même. L'export « Télécharger vos informations » d'Instagram ne convient pas : il n'a pas ce format.
+
+- Taux d'engagement d'une publication : (likes + commentaires) / abonnés × 100.
+- Chaque import ajoute un relevé d'abonnés, un par jour. La projection à 30 jours prolonge la tendance des 90 derniers jours et demande au moins 7 jours de relevés.
+
+> Les sections qui suivent décrivent la cible du projet, pas ce qui existe déjà.
 
 ## 🏗 Architecture
 
@@ -78,42 +131,6 @@ graph LR
 - Source : Engagement, audience, croissance
 - Relations : Posts, Followers, Brands
 - Utilité : Valorisation monétaire
-
-## 🚀 Installation
-
-Prérequis : Node 22 (TensorFlow.js ne fonctionne pas au-delà), Yarn 1 et PostgreSQL 16. Redis est facultatif.
-
-```bash
-# API : http://localhost:3001
-cd server
-cp .env.example .env        # renseigner DB_* et JWT_SECRET
-yarn install
-yarn migration:run          # crée le schéma sur une base vide
-yarn start:dev
-
-# Interface : http://localhost:5173
-cd client
-cp .env.example .env
-yarn install
-yarn dev
-```
-
-Tests : `yarn test` et `yarn test:e2e` (base PostgreSQL requise) dans `server/`, `yarn build` (types et compilation) dans `client/`.
-
-## 📥 Importer un compte
-
-Le tableau de bord se remplit avec un fichier JSON, depuis le bouton « Importer un fichier ». Ce fichier réunit les réponses de l'API officielle d'Instagram, telles quelles, pour un compte professionnel dont vous êtes titulaire :
-
-| Clé | Requête | |
-| --- | --- | --- |
-| `profile` | `GET /me?fields=id,username,name,biography,profile_picture_url,followers_count` | requis |
-| `media` | `GET /me/media?fields=id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,insights.metric(reach,saved,shares)` | requis |
-| `demographics` | liste des réponses de `GET /me/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=…` pour `age`, `gender`, `country` et `city` | facultatif |
-
-Exemple fictif : [`server/test/fixtures/instagram-export.json`](server/test/fixtures/instagram-export.json). Golddy n'appelle pas encore cette API lui-même. L'export « Télécharger vos informations » d'Instagram ne convient pas : il n'a pas ce format.
-
-- Taux d'engagement d'une publication : (likes + commentaires) / abonnés × 100.
-- Chaque import ajoute un relevé d'abonnés, un par jour. La projection à 30 jours prolonge la tendance des 90 derniers jours et demande au moins 7 jours de relevés.
 
 ## 🔧 Utilisation
 
@@ -263,11 +280,11 @@ Le système est conçu pour évoluer avec :
    - Détection de tendances
 
 ### Points de Contrôle
-- ✓ Phase 1 : API fonctionnelle, données brutes stockées
-- ✓ Phase 2 : Métriques de base calculées et affichées
-- ✓ Phase 3 : Relations établies et fonctionnelles
-- ✓ Phase 4 : Insights générés et pertinents
-- ✓ Phase 5 : Système intelligent et autonome
+- [x] Phase 1 : API fonctionnelle, données brutes stockées (par import de fichier)
+- [x] Phase 2 : Métriques de base calculées et affichées
+- [ ] Phase 3 : Relations établies et fonctionnelles
+- [ ] Phase 4 : Insights générés et pertinents
+- [ ] Phase 5 : Système intelligent et autonome
 
 ## 📡 Ordre des Appels API et Formules
 

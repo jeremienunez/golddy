@@ -9,6 +9,16 @@ import { Logs } from '@tensorflow/tfjs-layers';
 import { InstagramGrowthPredictionService } from './growth-prediction.service';
 import { GrowthPrediction } from '../../growth-predictions/growth-prediction.entity';
 import { AudienceQuality } from '../../audience_quality/audience_quality.entity';
+import { ConfigService } from '@nestjs/config';
+import { Post as PostEntity } from '../../posts/post.entity';
+import {
+  analyseHashtags,
+  analyseTiming,
+  hashtagScore,
+  HashtagInsight,
+  timingScore,
+  TimeSlotInsight
+} from '../content-insights';
 
 // Base metrics interface
 interface EngagementMetrics {
@@ -73,30 +83,10 @@ interface PostFeatures {
   previousEngagement: number[];
 }
 
-interface ContentPerformance {
-  type: string;
-  engagementRate: number;
-  reachRate: number;
-  saveRate: number;
-  commentRate: number;
-  averageTimeSpent: number;
-}
-
-interface TimingPerformance {
-  dayOfWeek: string;
-  hourOfDay: number;
-  engagementRate: number;
-  reachRate: number;
-}
-
 interface OptimizationMetrics {
-  contentPerformance: ContentPerformance[];
-  timingPerformance: TimingPerformance[];
-  hashtagPerformance: {
-    tag: string;
-    engagementRate: number;
-    reach: number;
-  }[];
+  posts: PostEntity[];
+  timingPerformance: TimeSlotInsight[];
+  hashtagPerformance: HashtagInsight[];
 }
 
 interface AudienceRecommendation {
@@ -216,7 +206,9 @@ export class AdvancedMLPredictor {
 
   constructor(
     private readonly growthPredictionService: InstagramGrowthPredictionService,
-    private readonly botDetectionService: InstagramBotDetectionService
+    private readonly botDetectionService: InstagramBotDetectionService,
+    @InjectRepository(PostEntity)
+    private readonly postRepository: Repository<PostEntity>
   ) {
     this.initializeModel();
   }
@@ -224,7 +216,7 @@ export class AdvancedMLPredictor {
   private async initializeModel() {
     this.model = tf.sequential({
       layers: [
-        tf.layers.dense({ inputShape: [15], units: 64, activation: 'relu' }),
+        tf.layers.dense({ inputShape: [20], units: 64, activation: 'relu' }),
         tf.layers.dropout({ rate: 0.2 }),
         tf.layers.dense({ units: 32, activation: 'relu' }),
         tf.layers.dropout({ rate: 0.1 }),
@@ -282,6 +274,7 @@ export class AdvancedMLPredictor {
     audienceQuality: AudienceQualityMetrics
   ): Promise<MLFeatures> {
     const factors = growthPrediction.factors as unknown as PredictionFactors;
+    const posts = await this.postRepository.find({ where: { userId } });
     
     return {
       // Growth metrics
@@ -299,8 +292,8 @@ export class AdvancedMLPredictor {
       
       // Content metrics
       contentQuality: factors?.contentQuality || 0,
-      hashtagPerformance: await this.calculateHashtagScore(userId),
-      postTiming: await this.calculateTimingScore(userId),
+      hashtagPerformance: hashtagScore(posts),
+      postTiming: timingScore(posts),
       saveRate: audienceQuality.saveRate || 0,
       shareRate: audienceQuality.shareRate || 0,
       
@@ -364,16 +357,6 @@ export class AdvancedMLPredictor {
       engagementScore * weights.engagement +
       features.seasonality * weights.sustainability
     ) / 100; // Normalize to 0-1
-  }
-
-  private async calculateHashtagScore(userId: number): Promise<number> {
-    // TODO: Implement hashtag performance calculation
-    return 0.5;
-  }
-
-  private async calculateTimingScore(userId: number): Promise<number> {
-    // TODO: Implement posting time optimization
-    return 0.5;
   }
 
   async predict(userId: number): Promise<{
@@ -721,7 +704,10 @@ export class InstagramAudienceRecommendationService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     private readonly botDetectionService: InstagramBotDetectionService,
-    private readonly growthPredictionService: InstagramGrowthPredictionService
+    private readonly growthPredictionService: InstagramGrowthPredictionService,
+    @InjectRepository(PostEntity)
+    private readonly postRepository: Repository<PostEntity>,
+    private readonly configService: ConfigService
   ) {
     // Skip ML initialization for now
     this.mlEnabled = false;
@@ -736,14 +722,17 @@ export class InstagramAudienceRecommendationService {
   async generateRecommendations(userId: string | number): Promise<AudienceRecommendation[]> {
     try {
       const [audienceQuality, optimizationMetrics] = await Promise.all([
-        this.botDetectionService.analyzeAudienceQuality(Number(userId)),
+        // Seule cette analyse passe par l'API tierce : sans clé, elle est omise
+        this.configService.get('instagram.rapidApiKey')
+          ? this.botDetectionService.analyzeAudienceQuality(Number(userId))
+          : null,
         this.analyzeOptimizationMetrics(Number(userId))
       ]);
 
       const recommendations: AudienceRecommendation[] = [];
 
       // Check for suspicious accounts
-      if (audienceQuality.suspiciousAccountsPercentage >= this.RECOMMENDATION_THRESHOLDS.criticalSuspiciousPercentage) {
+      if (audienceQuality?.suspiciousAccountsPercentage >= this.RECOMMENDATION_THRESHOLDS.criticalSuspiciousPercentage) {
         recommendations.push({
           type: 'security',
           priority: 'high',
@@ -761,7 +750,7 @@ export class InstagramAudienceRecommendationService {
       }
 
       // Check overall quality score
-      if (audienceQuality.overallScore <= this.RECOMMENDATION_THRESHOLDS.criticalQualityScore) {
+      if (audienceQuality?.overallScore <= this.RECOMMENDATION_THRESHOLDS.criticalQualityScore) {
         recommendations.push({
           type: 'quality',
           priority: 'high',
@@ -769,7 +758,7 @@ export class InstagramAudienceRecommendationService {
           impact: 'Revitalize account health',
           details: 'Multiple metrics indicate need for significant audience quality improvements'
         });
-      } else if (audienceQuality.overallScore <= this.RECOMMENDATION_THRESHOLDS.lowQualityScore) {
+      } else if (audienceQuality?.overallScore <= this.RECOMMENDATION_THRESHOLDS.lowQualityScore) {
         recommendations.push({
           type: 'quality',
           priority: 'medium',
@@ -920,8 +909,10 @@ export class InstagramAudienceRecommendationService {
       }
     };
 
-    // Calculate visibility score for recent posts
-    const visibilityScore = await this.calculateAverageVisibility(enhancedVisibilityAlgorithm, context);
+    if (metrics.posts.length === 0) return;
+
+    // Calculate visibility score for the posts of the account
+    const visibilityScore = this.calculateAverageVisibility(metrics.posts, enhancedVisibilityAlgorithm, context);
 
     recommendations.push({
       type: 'visibility',
@@ -930,52 +921,28 @@ export class InstagramAudienceRecommendationService {
       impact: 'Increase reach and engagement through algorithm optimization',
       details: `Current visibility score: ${visibilityScore.toFixed(2)}`,
       metrics: {
-        current: visibilityScore,
-        target: visibilityScore * 1.5,
-        improvement: 50,
-        benchmarks: {
-          industry: 75,
-          similar_accounts: 70
-        }
-      },
-      mlInsights: {
-        confidence: 0.85,
-        predictedImprovement: 35,
-        keyFactors: [
-          'Engagement rate optimization',
-          'Sentiment analysis improvement',
-          'Geographic targeting enhancement',
-          'Peak timing optimization'
-        ]
+        current: visibilityScore
       }
     });
   }
 
-  private async calculateAverageVisibility(
+  private calculateAverageVisibility(
+    posts: PostEntity[],
     algorithm: VisibilityAlgorithm,
     context: VisibilityContext
-  ): Promise<number> {
-    const samplePosts: Post[] = [
-      {
-        likes: 150,
-        comments: 15,
-        shares: 8,
-        caption: "Great day exploring the city! #travel #lifestyle",
-        location: "Paris",
-        timestamp: new Date()
-      },
-      {
-        likes: 200,
-        comments: 20,
-        shares: 12,
-        caption: "Amazing food at this new restaurant! Loving it!",
-        location: "London",
-        timestamp: new Date()
-      }
-    ];
-
-    const scores = samplePosts.map(post => 
-      algorithm(post, { location: post.location }, context)
+  ): number {
+    const scores = posts.map(post =>
+      algorithm(
+        {
+          likes: post.likes,
+          comments: post.comments,
+          shares: post.shares,
+          caption: post.caption ?? '',
+          timestamp: post.createdAt
+        },
+        {},
+        context
+      )
     );
 
     return scores.reduce((sum, score) => sum + score, 0) / scores.length;
@@ -988,11 +955,6 @@ export class InstagramAudienceRecommendationService {
       action: 'Implement data-driven content strategy',
       impact: 'Maximize engagement through optimized content mix',
       details: 'Balance content types and posting frequency based on performance data',
-      metrics: {
-        current: 0, // To be filled with actual metrics
-        target: 100,
-        improvement: 0 // To be calculated
-      },
       implementation: [
         'Maintain 40% educational, 30% entertaining, 30% promotional content mix',
         'Create content series for consistent engagement',
@@ -1004,14 +966,22 @@ export class InstagramAudienceRecommendationService {
   }
 
   private async addTimingOptimizationRecommendations(recommendations: AudienceRecommendation[], metrics: OptimizationMetrics) {
+    // Rien à conseiller sans deux créneaux à comparer
+    if (metrics.timingPerformance.length < 2) return;
+    const [best] = metrics.timingPerformance;
+
     recommendations.push({
       type: 'timing',
       priority: 'medium',
       action: 'Optimize posting schedule',
       impact: 'Maximize content reach through strategic timing',
-      details: 'Post during peak engagement hours based on audience activity patterns',
+      details: `Posts published between ${best.startHour}:00 and ${best.startHour + 3}:00 (Paris time) reach ${best.engagementRate.toFixed(2)}% engagement on average, over ${best.posts} posts`,
+      metrics: {
+        current: timingScore(metrics.posts) * 100,
+        target: 100
+      },
       implementation: [
-        'Schedule posts during identified peak hours',
+        `Schedule posts between ${best.startHour}:00 and ${best.startHour + 3}:00`,
         'Maintain consistent posting frequency',
         'Adapt timing to audience timezone distribution',
         'Consider day-of-week engagement patterns',
@@ -1238,11 +1208,11 @@ export class InstagramAudienceRecommendationService {
   }
 
   private async analyzeOptimizationMetrics(userId: number): Promise<OptimizationMetrics> {
-    // Implementation would include actual API calls and data analysis
+    const posts = await this.postRepository.find({ where: { userId } });
     return {
-      contentPerformance: [],
-      timingPerformance: [],
-      hashtagPerformance: []
+      posts,
+      timingPerformance: analyseTiming(posts),
+      hashtagPerformance: analyseHashtags(posts)
     };
   }
 
@@ -1297,19 +1267,17 @@ export class InstagramAudienceRecommendationService {
     recommendations: AudienceRecommendation[],
     metrics: OptimizationMetrics
   ): Promise<void> {
+    if (metrics.hashtagPerformance.length === 0) return;
+    const best = metrics.hashtagPerformance.slice(0, 5);
+
     recommendations.push({
       type: 'hashtags',
       priority: 'high',
       action: 'Optimize hashtag strategy',
       impact: 'Increase content discoverability and reach',
-      details: 'Implement data-driven hashtag optimization',
+      details: `Best performing hashtags: ${best.map(({ tag, engagementRate }) => `#${tag} (${engagementRate.toFixed(2)}%)`).join(', ')}`,
       metrics: {
-        current: 0,
-        target: 100,
-        benchmarks: {
-          industry: 80,
-          similar_accounts: 75
-        }
+        current: best[0].engagementRate
       },
       implementation: [
         'Use a mix of popular, niche, and micro hashtags',
